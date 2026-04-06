@@ -60,6 +60,15 @@ RUN apt-get update && \
 
 RUN git lfs install --system
 
+# ── Go runtime ──────────────────────────────────────────────────────
+# NOT using apt-get golang-go: bookworm ships Go 1.19 (7+ major versions
+# behind stable). Installing from go.dev instead. Bump GO_VERSION as
+# new stable releases ship: https://go.dev/dl/
+ARG GO_VERSION=1.24.2
+RUN arch="$(dpkg --print-architecture)" && \
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${arch}.tar.gz" | tar -C /usr/local -xzf -
+ENV PATH="${PATH}:/usr/local/go/bin"
+
 # Install Kilo CLI globally via npm (needs real Node.js runtime).
 # npm's global install does not resolve optionalDependencies, so we must
 # explicitly install the platform-specific binary package alongside the CLI.
