@@ -60,6 +60,17 @@ RUN apt-get update && \
 
 RUN git lfs install --system
 
+# ── Rust toolchain ──────────────────────────────────────────────────
+# NOT using apt-get rustc/cargo: bookworm ships Rust 1.63 (~31 releases
+# behind stable), trixie only has 1.85. Using rustup instead.
+# Installs latest stable at build time. Pin --default-toolchain=X.Y.Z
+# if reproducibility is required.
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH="/usr/local/cargo/bin:${PATH}"
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --default-toolchain stable --profile minimal
+
 # Install Kilo CLI globally via npm (needs real Node.js runtime).
 # npm's global install does not resolve optionalDependencies, so we must
 # explicitly install the platform-specific binary package alongside the CLI.
